@@ -2,7 +2,9 @@
   const MIN_N = 3;
   const RADIUS = 100;
 
+  const SVG_NS = "http://www.w3.org/2000/svg";
   const shape = document.getElementById("shape");
+  const dots = document.getElementById("dots");
   const nameEl = document.getElementById("name");
   const infoEl = document.getElementById("info");
   const toggleBtn = document.getElementById("toggle");
@@ -33,9 +35,16 @@
     for (let i = 0; i < n; i++) {
       // 頂点が真上に来るように -90° から始める
       const angle = (2 * Math.PI * i) / n - Math.PI / 2;
-      points.push(`${(RADIUS * Math.cos(angle)).toFixed(3)},${(RADIUS * Math.sin(angle)).toFixed(3)}`);
+      points.push([RADIUS * Math.cos(angle), RADIUS * Math.sin(angle)]);
     }
-    return points.join(" ");
+    return points;
+  }
+
+  // アニメーションを最初から再生し直す
+  function restart(el, className) {
+    el.classList.remove(className);
+    void el.getBoundingClientRect();
+    el.classList.add(className);
   }
 
   function clamp(value, min, max, fallback) {
@@ -56,8 +65,28 @@
   let timer = null;
 
   function render() {
-    shape.setAttribute("points", vertices(n));
+    const pts = vertices(n);
+    // 線を描く時間は切り替え間隔の6割まで(最長1.2秒)
+    const drawTime = Math.min(1.2, (intervalMs() / 1000) * 0.6);
+
+    shape.setAttribute("points", pts.map(([x, y]) => `${x.toFixed(3)},${y.toFixed(3)}`).join(" "));
+    shape.style.setProperty("--draw-time", `${drawTime}s`);
+    restart(shape, "draw");
+
+    // 頂点の点: n が大きいほど小さくし、線の描画に合わせて順に光らせる
+    const r = Math.max(1.4, 3.6 - n * 0.025);
+    dots.replaceChildren(...pts.map(([x, y], i) => {
+      const c = document.createElementNS(SVG_NS, "circle");
+      c.setAttribute("cx", x.toFixed(3));
+      c.setAttribute("cy", y.toFixed(3));
+      c.setAttribute("r", r);
+      c.classList.add("pop");
+      c.style.animationDelay = `${(drawTime * i) / n}s`;
+      return c;
+    }));
+
     nameEl.textContent = polygonName(n);
+    restart(nameEl, "enter");
     infoEl.textContent = `n = ${n}`;
   }
 
