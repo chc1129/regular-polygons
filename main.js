@@ -1,0 +1,97 @@
+(() => {
+  const MIN_N = 3;
+  const RADIUS = 100;
+
+  const shape = document.getElementById("shape");
+  const nameEl = document.getElementById("name");
+  const infoEl = document.getElementById("info");
+  const toggleBtn = document.getElementById("toggle");
+  const maxNInput = document.getElementById("maxN");
+  const intervalInput = document.getElementById("interval");
+
+  const KANJI = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
+
+  // 漢数字で表記する(例: 十二、百)
+  function toKanji(num) {
+    if (num < 10) return KANJI[num];
+    if (num < 100) {
+      const tens = Math.floor(num / 10);
+      const ones = num % 10;
+      return (tens === 1 ? "" : KANJI[tens]) + "十" + KANJI[ones];
+    }
+    if (num === 100) return "百";
+    return String(num);
+  }
+
+  function polygonName(n) {
+    if (n === 4) return "正方形";
+    return `正${toKanji(n)}角形`;
+  }
+
+  function vertices(n) {
+    const points = [];
+    for (let i = 0; i < n; i++) {
+      // 頂点が真上に来るように -90° から始める
+      const angle = (2 * Math.PI * i) / n - Math.PI / 2;
+      points.push(`${(RADIUS * Math.cos(angle)).toFixed(3)},${(RADIUS * Math.sin(angle)).toFixed(3)}`);
+    }
+    return points.join(" ");
+  }
+
+  function clamp(value, min, max, fallback) {
+    const v = Number(value);
+    if (!Number.isFinite(v)) return fallback;
+    return Math.min(max, Math.max(min, v));
+  }
+
+  const params = new URLSearchParams(location.search);
+  if (params.has("max")) maxNInput.value = params.get("max");
+  if (params.has("interval")) intervalInput.value = params.get("interval");
+
+  const maxN = () => Math.round(clamp(maxNInput.value, MIN_N, 100, 12));
+  const intervalMs = () => clamp(intervalInput.value, 0.5, 60, 2) * 1000;
+
+  let n = MIN_N;
+  let playing = true;
+  let timer = null;
+
+  function render() {
+    shape.setAttribute("points", vertices(n));
+    nameEl.textContent = polygonName(n);
+    infoEl.textContent = `n = ${n}`;
+  }
+
+  function step(delta) {
+    const max = maxN();
+    const count = max - MIN_N + 1;
+    n = ((n - MIN_N + delta) % count + count) % count + MIN_N;
+    render();
+  }
+
+  function schedule() {
+    clearInterval(timer);
+    timer = playing ? setInterval(() => step(1), intervalMs()) : null;
+  }
+
+  toggleBtn.addEventListener("click", () => {
+    playing = !playing;
+    toggleBtn.textContent = playing ? "一時停止" : "再生";
+    schedule();
+  });
+  document.getElementById("prev").addEventListener("click", () => { step(-1); schedule(); });
+  document.getElementById("next").addEventListener("click", () => { step(1); schedule(); });
+
+  maxNInput.addEventListener("change", () => {
+    maxNInput.value = maxN();
+    if (n > maxN()) n = MIN_N;
+    render();
+    schedule();
+  });
+  intervalInput.addEventListener("change", () => {
+    intervalInput.value = intervalMs() / 1000;
+    schedule();
+  });
+
+  render();
+  schedule();
+})();
