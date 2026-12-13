@@ -58,13 +58,8 @@ main {
   animation: pop 0.4s ease-out both;
 }
 
-#info {
-  margin: 0 0 20px;
-  color: rgba(255, 255, 255, 0.6);
-  letter-spacing: 0.1em;
-}
-
 .controls {
+  margin-top: 16px;
   display: flex;
   justify-content: center;
   gap: 8px;

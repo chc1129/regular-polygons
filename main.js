@@ -6,7 +6,6 @@
   const shape = document.getElementById("shape");
   const dots = document.getElementById("dots");
   const nameEl = document.getElementById("name");
-  const infoEl = document.getElementById("info");
   const toggleBtn = document.getElementById("toggle");
   const maxNInput = document.getElementById("maxN");
   const intervalInput = document.getElementById("interval");
@@ -86,7 +85,6 @@
     }));
 
     nameEl.textContent = polygonName(n);
-    infoEl.textContent = `n = ${n}`;
   }
 
   function step(delta) {
