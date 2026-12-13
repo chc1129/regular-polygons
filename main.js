@@ -86,7 +86,6 @@
     }));
 
     nameEl.textContent = polygonName(n);
-    restart(nameEl, "enter");
     infoEl.textContent = `n = ${n}`;
   }
 
